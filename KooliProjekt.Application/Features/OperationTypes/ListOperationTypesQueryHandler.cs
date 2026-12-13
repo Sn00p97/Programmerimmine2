@@ -22,7 +22,55 @@ namespace KooliProjekt.Application.Features.OperationTypes
         public async Task<OperationResult<PagedResult<OperationTypeDto>>> Handle(ListOperationTypesQuery request, CancellationToken cancellationToken)
         {
             var result = new OperationResult<PagedResult<OperationTypeDto>>();
-            result.Value = await _dbContext.OperationTypes
+            result.Value = PagedResult<OperationTypeDto>.Empty(request.PageSize);
+
+            // Tingimused, mille korral tulemusi garanteeritult ei ole
+            if (request.OperationsCountTo < 0)
+            {
+                return result;
+            }
+
+            if (request.OperationsCountFrom > request.OperationsCountTo)
+            {
+                return result;
+            }
+
+            if (request.IsUsed == false && request.OperationsCountFrom > 0)
+            {
+                return result;
+            }
+
+            var query = _dbContext.OperationTypes.AsQueryable();
+
+            if (!string.IsNullOrWhiteSpace(request.Name))
+            {
+                var name = request.Name.Trim();
+                query = query.Where(type => type.Name.Contains(name));
+            }
+
+            if (request.OperationsCountFrom.HasValue)
+            {
+                query = query.Where(type => type.Operations.Count >= request.OperationsCountFrom.Value);
+            }
+
+            if (request.OperationsCountTo.HasValue)
+            {
+                query = query.Where(type => type.Operations.Count <= request.OperationsCountTo.Value);
+            }
+
+            if (request.IsUsed.HasValue)
+            {
+                if (request.IsUsed.Value)
+                {
+                    query = query.Where(type => type.Operations.Any());
+                }
+                else
+                {
+                    query = query.Where(type => !type.Operations.Any());
+                }
+            }
+
+            result.Value = await query
                 .AsNoTracking()
                 .OrderBy(type => type.Name)
                 .Select(type => new OperationTypeDto

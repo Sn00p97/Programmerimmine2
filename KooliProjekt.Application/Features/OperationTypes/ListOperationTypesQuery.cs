@@ -9,5 +9,15 @@ namespace KooliProjekt.Application.Features.OperationTypes
     {
         public int Page { get; set; }
         public int PageSize { get; set; }
+
+        // Tekstiotsing
+        public string Name { get; set; }
+
+        // Vahemik: mitu operatsiooni seda tüüpi on
+        public int? OperationsCountFrom { get; set; }
+        public int? OperationsCountTo { get; set; }
+
+        // Erijuht: kas tüüpi on kasutatud
+        public bool? IsUsed { get; set; }
     }
 }
