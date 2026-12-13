@@ -53,6 +53,16 @@ namespace KooliProjekt.WebAPI
 
             app.MapControllers();
 
+            // Andmebaasi automaatne uuendamine ja algandmete genereerimine
+            using (var scope = app.Services.CreateScope())
+            using (var dbContext = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>())
+            {
+                dbContext.Database.Migrate();
+#if (DEBUG)
+                SeedData.Generate(dbContext);
+#endif
+            }
+
             app.Run();
         }
     }
