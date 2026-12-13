@@ -25,21 +25,20 @@ namespace KooliProjekt.WebAPI.Controllers
             var query = new GetOperationQuery { Id = id };
             var result = await _mediator.Send(query);
 
-            if (result == null)
-            {
-                return NotFound();
-            }
-
-            return Json(result);
+            return Result(result);
         }
 
-        [HttpGet("list")]
-        public async Task<IActionResult> List()
+        [HttpGet("list/{page}/{pageSize}")]
+        public async Task<IActionResult> List(int page, int pageSize)
         {
-            var query = new ListOperationsQuery();
+            var query = new ListOperationsQuery
+            {
+                Page = page,
+                PageSize = pageSize
+            };
             var result = await _mediator.Send(query);
 
-            return Json(result);
+            return Result(result);
         }
     }
 }

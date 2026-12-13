@@ -1,14 +1,16 @@
-using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using KooliProjekt.Application.Data;
+using KooliProjekt.Application.Dto;
+using KooliProjekt.Application.Infrastructure.Paging;
+using KooliProjekt.Application.Infrastructure.Results;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 
 namespace KooliProjekt.Application.Features.OperationTypes
 {
-    public class ListOperationTypesQueryHandler : IRequestHandler<ListOperationTypesQuery, IEnumerable<OperationType>>
+    public class ListOperationTypesQueryHandler : IRequestHandler<ListOperationTypesQuery, OperationResult<PagedResult<OperationTypeDto>>>
     {
         private readonly ApplicationDbContext _dbContext;
 
@@ -17,12 +19,21 @@ namespace KooliProjekt.Application.Features.OperationTypes
             _dbContext = dbContext;
         }
 
-        public async Task<IEnumerable<OperationType>> Handle(ListOperationTypesQuery request, CancellationToken cancellationToken)
+        public async Task<OperationResult<PagedResult<OperationTypeDto>>> Handle(ListOperationTypesQuery request, CancellationToken cancellationToken)
         {
-            return await _dbContext.OperationTypes
+            var result = new OperationResult<PagedResult<OperationTypeDto>>();
+            result.Value = await _dbContext.OperationTypes
                 .AsNoTracking()
-                .OrderBy(item => item.Id)
-                .ToListAsync(cancellationToken);
+                .OrderBy(type => type.Name)
+                .Select(type => new OperationTypeDto
+                {
+                    Id = type.Id,
+                    Name = type.Name,
+                    OperationsCount = type.Operations.Count
+                })
+                .GetPagedAsync(request.Page, request.PageSize);
+
+            return result;
         }
     }
 }

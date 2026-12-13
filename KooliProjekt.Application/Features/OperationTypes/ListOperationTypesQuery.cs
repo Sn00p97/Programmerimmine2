@@ -1,10 +1,13 @@
-using System.Collections.Generic;
-using KooliProjekt.Application.Data;
+using KooliProjekt.Application.Dto;
+using KooliProjekt.Application.Infrastructure.Paging;
+using KooliProjekt.Application.Infrastructure.Results;
 using MediatR;
 
 namespace KooliProjekt.Application.Features.OperationTypes
 {
-    public class ListOperationTypesQuery : IRequest<IEnumerable<OperationType>>
+    public class ListOperationTypesQuery : IRequest<OperationResult<PagedResult<OperationTypeDto>>>
     {
+        public int Page { get; set; }
+        public int PageSize { get; set; }
     }
 }
