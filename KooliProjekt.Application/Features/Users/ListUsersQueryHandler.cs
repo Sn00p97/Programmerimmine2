@@ -31,6 +31,7 @@ namespace KooliProjekt.Application.Features.Users
                     Id = user.Id,
                     FullName = user.FirstName + " " + user.LastName,
                     UserName = user.UserName,
+                    IsAdmin = user.IsAdmin,
                     OpenOperationsCount = user.Operations.Count(op => op.Status != OperationStatus.Done)
                 })
                 .GetPagedAsync(request.Page, request.PageSize);

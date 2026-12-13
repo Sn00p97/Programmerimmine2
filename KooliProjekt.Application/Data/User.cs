@@ -25,6 +25,8 @@ namespace KooliProjekt.Application.Data
         [StringLength(255)]
         public string PasswordHash { get; set; }
 
+        public bool IsAdmin { get; set; }
+
         public IList<Operation> Operations { get; set; }
 
         public User()

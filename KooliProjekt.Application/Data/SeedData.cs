@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using KooliProjekt.Application.Authentication;
 
 namespace KooliProjekt.Application.Data
 {
@@ -31,6 +32,21 @@ namespace KooliProjekt.Application.Data
                 "Rein Uibo", "Jane Põder", "Erik Väli", "Laura Ots", "Tarmo Kukk", "Elina Must"
             };
 
+            // Kaks teadaolevat kasutajat testimiseks:
+            // admin / Admin123!  (administraator)
+            // mart.tamm / Parool123  (tavaline töötaja)
+            context.Users.Add(new User
+            {
+                FirstName = "Andreas",
+                LastName = "Aru",
+                UserName = "admin",
+                PasswordHash = PasswordHelper.Hash("Admin123!"),
+                IsAdmin = true
+            });
+
+            // Sama räsi kõigile töötajatele, et algandmete genereerimine kiirem oleks
+            var employeePassword = PasswordHelper.Hash("Parool123");
+
             foreach (var name in names)
             {
                 var parts = name.Split(' ');
@@ -40,7 +56,8 @@ namespace KooliProjekt.Application.Data
                     LastName = parts[1],
                     UserName = (parts[0] + "." + parts[1]).ToLower()
                         .Replace("õ", "o").Replace("ä", "a").Replace("ö", "o").Replace("ü", "u"),
-                    PasswordHash = "Parool123"
+                    PasswordHash = employeePassword,
+                    IsAdmin = false
                 });
             }
 
