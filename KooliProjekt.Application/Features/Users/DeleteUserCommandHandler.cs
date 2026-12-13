@@ -1,31 +1,24 @@
-using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using KooliProjekt.Application.Data;
+using KooliProjekt.Application.Data.Repositories;
 using KooliProjekt.Application.Infrastructure.Results;
 using MediatR;
-using Microsoft.EntityFrameworkCore;
 
 namespace KooliProjekt.Application.Features.Users
 {
     public class DeleteUserCommandHandler : IRequestHandler<DeleteUserCommand, OperationResult>
     {
-        private readonly ApplicationDbContext _dbContext;
+        private readonly IUserRepository _userRepository;
 
-        public DeleteUserCommandHandler(ApplicationDbContext dbContext)
+        public DeleteUserCommandHandler(IUserRepository userRepository)
         {
-            _dbContext = dbContext;
+            _userRepository = userRepository;
         }
 
         public async Task<OperationResult> Handle(DeleteUserCommand request, CancellationToken cancellationToken)
         {
-            await _dbContext.Operations
-                .Where(op => op.UserId == request.Id)
-                .ExecuteDeleteAsync(cancellationToken);
-
-            await _dbContext.Users
-                .Where(user => user.Id == request.Id)
-                .ExecuteDeleteAsync(cancellationToken);
+            // Seotud operatsioonid kustutab andmebaas (cascade delete)
+            await _userRepository.DeleteAsync(request.Id);
 
             return new OperationResult();
         }

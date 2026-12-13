@@ -1,31 +1,24 @@
-using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using KooliProjekt.Application.Data;
+using KooliProjekt.Application.Data.Repositories;
 using KooliProjekt.Application.Infrastructure.Results;
 using MediatR;
-using Microsoft.EntityFrameworkCore;
 
 namespace KooliProjekt.Application.Features.Cars
 {
     public class DeleteCarCommandHandler : IRequestHandler<DeleteCarCommand, OperationResult>
     {
-        private readonly ApplicationDbContext _dbContext;
+        private readonly ICarRepository _carRepository;
 
-        public DeleteCarCommandHandler(ApplicationDbContext dbContext)
+        public DeleteCarCommandHandler(ICarRepository carRepository)
         {
-            _dbContext = dbContext;
+            _carRepository = carRepository;
         }
 
         public async Task<OperationResult> Handle(DeleteCarCommand request, CancellationToken cancellationToken)
         {
-            await _dbContext.Operations
-                .Where(op => op.CarId == request.Id)
-                .ExecuteDeleteAsync(cancellationToken);
-
-            await _dbContext.Cars
-                .Where(car => car.Id == request.Id)
-                .ExecuteDeleteAsync(cancellationToken);
+            // Seotud operatsioonid kustutab andmebaas (cascade delete)
+            await _carRepository.DeleteAsync(request.Id);
 
             return new OperationResult();
         }

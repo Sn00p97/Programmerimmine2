@@ -1,36 +1,39 @@
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using KooliProjekt.Application.Data;
+using KooliProjekt.Application.Data.Repositories;
 using KooliProjekt.Application.Dto;
 using KooliProjekt.Application.Infrastructure.Results;
 using MediatR;
-using Microsoft.EntityFrameworkCore;
 
 namespace KooliProjekt.Application.Features.OperationTypes
 {
     public class GetOperationTypeQueryHandler : IRequestHandler<GetOperationTypeQuery, OperationResult<OperationTypeDto>>
     {
-        private readonly ApplicationDbContext _dbContext;
+        private readonly IOperationTypeRepository _operationTypeRepository;
 
-        public GetOperationTypeQueryHandler(ApplicationDbContext dbContext)
+        public GetOperationTypeQueryHandler(IOperationTypeRepository operationTypeRepository)
         {
-            _dbContext = dbContext;
+            _operationTypeRepository = operationTypeRepository;
         }
 
         public async Task<OperationResult<OperationTypeDto>> Handle(GetOperationTypeQuery request, CancellationToken cancellationToken)
         {
             var result = new OperationResult<OperationTypeDto>();
-            result.Value = await _dbContext.OperationTypes
-                .AsNoTracking()
-                .Where(type => type.Id == request.Id)
-                .Select(type => new OperationTypeDto
-                {
-                    Id = type.Id,
-                    Name = type.Name,
-                    OperationsCount = type.Operations.Count
-                })
-                .FirstOrDefaultAsync(cancellationToken);
+
+            var type = await _operationTypeRepository.GetByIdAsync(request.Id);
+            if (type == null)
+            {
+                return result;
+            }
+
+            // Entity => DTO teisendus
+            result.Value = new OperationTypeDto
+            {
+                Id = type.Id,
+                Name = type.Name,
+                OperationsCount = type.Operations.Count
+            };
 
             return result;
         }

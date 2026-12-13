@@ -1,6 +1,7 @@
 using System.Threading;
 using System.Threading.Tasks;
 using KooliProjekt.Application.Data;
+using KooliProjekt.Application.Data.Repositories;
 using KooliProjekt.Application.Infrastructure.Results;
 using MediatR;
 
@@ -8,39 +9,42 @@ namespace KooliProjekt.Application.Features.Operations
 {
     public class SaveOperationCommandHandler : IRequestHandler<SaveOperationCommand, OperationResult>
     {
-        private readonly ApplicationDbContext _dbContext;
+        private readonly IOperationRepository _operationRepository;
 
-        public SaveOperationCommandHandler(ApplicationDbContext dbContext)
+        public SaveOperationCommandHandler(IOperationRepository operationRepository)
         {
-            _dbContext = dbContext;
+            _operationRepository = operationRepository;
         }
 
         public async Task<OperationResult> Handle(SaveOperationCommand request, CancellationToken cancellationToken)
         {
             var result = new OperationResult();
 
-            var operation = new Operation();
-            if (request.Id == 0)
+            var op = new Operation();
+            if (request.Id != 0)
             {
-                _dbContext.Add(operation);
-            }
-            else
-            {
-                operation = await _dbContext.Operations.FindAsync(new object[] { request.Id }, cancellationToken);
-                if (operation == null)
+                op = await _operationRepository.GetByIdAsync(request.Id);
+                if (op == null)
                 {
                     return result.AddError("Cannot find operation with id " + request.Id);
                 }
             }
 
-            operation.Date = request.Date.Date;
-            operation.Status = request.Status;
-            operation.Cost = request.Cost;
-            operation.CarId = request.CarId;
-            operation.OperationTypeId = request.OperationTypeId;
-            operation.UserId = request.UserId;
+            op.Date = request.Date.Date;
+            op.Status = request.Status;
+            op.Cost = request.Cost;
+            op.CarId = request.CarId;
+            op.OperationTypeId = request.OperationTypeId;
+            op.UserId = request.UserId;
 
-            await _dbContext.SaveChangesAsync(cancellationToken);
+            if (request.Id == 0)
+            {
+                await _operationRepository.AddAsync(op);
+            }
+            else
+            {
+                await _operationRepository.UpdateAsync(op);
+            }
 
             return result;
         }

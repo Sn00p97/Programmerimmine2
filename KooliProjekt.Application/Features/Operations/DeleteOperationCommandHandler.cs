@@ -1,27 +1,24 @@
-using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using KooliProjekt.Application.Data;
+using KooliProjekt.Application.Data.Repositories;
 using KooliProjekt.Application.Infrastructure.Results;
 using MediatR;
-using Microsoft.EntityFrameworkCore;
 
 namespace KooliProjekt.Application.Features.Operations
 {
     public class DeleteOperationCommandHandler : IRequestHandler<DeleteOperationCommand, OperationResult>
     {
-        private readonly ApplicationDbContext _dbContext;
+        private readonly IOperationRepository _operationRepository;
 
-        public DeleteOperationCommandHandler(ApplicationDbContext dbContext)
+        public DeleteOperationCommandHandler(IOperationRepository operationRepository)
         {
-            _dbContext = dbContext;
+            _operationRepository = operationRepository;
         }
 
         public async Task<OperationResult> Handle(DeleteOperationCommand request, CancellationToken cancellationToken)
         {
-            await _dbContext.Operations
-                .Where(operation => operation.Id == request.Id)
-                .ExecuteDeleteAsync(cancellationToken);
+            // Seotud operatsioonid kustutab andmebaas (cascade delete)
+            await _operationRepository.DeleteAsync(request.Id);
 
             return new OperationResult();
         }
